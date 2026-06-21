@@ -3,6 +3,8 @@ import json
 import mimetypes
 import uuid
 import jwt
+import io
+import PyPDF2
 from datetime import timedelta
 from fastapi import FastAPI, Depends, HTTPException, BackgroundTasks, UploadFile, File, Response, Request
 from fastapi.security import OAuth2PasswordRequestForm
@@ -78,6 +80,9 @@ def login(form_data: OAuth2PasswordRequestForm = Depends(), session: Session = D
     )
     return {"access_token": access_token, "token_type": "bearer"}
 
+@app.get("/auth/me")
+def get_me(current_user: User = Depends(get_current_user)):
+    return {"name": current_user.name, "email": current_user.email}
 
 # PROJECT ENDPOINTS
 
@@ -133,13 +138,33 @@ async def upload_document(
     if not project or project.user_id != current_user.id:
         raise HTTPException(status_code=404, detail="Project not found")
 
+    # 1. Extension Check
+    allowed_exts = {"pdf", "xlsx", "xls", "csv", "docx", "md", "png", "jpg", "jpeg", "webp"}
+    ext = file.filename.split(".")[-1].lower() if "." in file.filename else ""
+    if ext not in allowed_exts:
+        raise HTTPException(status_code=400, detail=f"File type '{ext}' not allowed. ")
+
+    file_bytes = await file.read()
+
+    # 2. Size Check (20 MB limit)
+    if len(file_bytes) > 20 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="File exceeds the 20MB limit.")
+
+    # 3. PDF Page Limit Check (200 pages)
+    if ext == "pdf":
+        try:
+            pdf_reader = PyPDF2.PdfReader(io.BytesIO(file_bytes))
+            if len(pdf_reader.pages) > 200:
+                raise HTTPException(status_code=400, detail=f"PDF has {len(pdf_reader.pages)} pages. Max allowed is 200.")
+        except Exception:
+            raise HTTPException(status_code=400, detail="Invalid or corrupted PDF file.")
+
     document = Document(project_id=project.id, filename=file.filename, status="PENDING")
     session.add(document)
     session.commit()
     session.refresh(document)
 
     blob_name = f"projects/{project.id}/{document.id}_{file.filename}"
-    file_bytes = await file.read()
     upload_blob(file_bytes, blob_name)
 
     document.blob_name = blob_name

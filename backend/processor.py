@@ -39,7 +39,12 @@ def _enrich_image_with_vision(image_bytes: bytes, mime_type: str) -> str:
         ("system", "Describe this image in detail. Focus on text, numbers, and data."),
         ("human", [{"type": "image_url", "image_url": {"url": f"data:{mime_type};base64,{b64}"}}])
     ])
-    return msg.content
+    
+    # Clean up the output if Gemini returns a list of blocks
+    content = msg.content
+    if isinstance(content, list):
+        return " ".join([b.get("text", "") for b in content if isinstance(b, dict) and b.get("type") == "text"])
+    return str(content)
 
 def _run_docling_pipeline(document_id: uuid.UUID, project_id: str):
     safe_filename = "unknown_file"

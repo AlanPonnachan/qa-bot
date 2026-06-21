@@ -12,6 +12,20 @@ export default function Dashboard() {
   const [newProjectName, setNewProjectName] = useState("");
   const [isProfileOpen, setIsProfileOpen] = useState(false);
 
+  const [userName, setUserName] = useState("U"); // Default
+
+  useEffect(() => { 
+    fetchProjects(); 
+    fetchUser();
+  }, []);
+
+  const fetchUser = async () => {
+    try {
+      const res = await api.get('/auth/me');
+      if (res.data.name) setUserName(res.data.name.charAt(0).toUpperCase());
+    } catch (e) {}
+  };
+
   useEffect(() => { fetchProjects(); }, []);
 
   const fetchProjects = async () => {
@@ -72,7 +86,7 @@ export default function Dashboard() {
         </div>
         <div className="relative">
           <div onClick={() => setIsProfileOpen(!isProfileOpen)} className="h-8 w-8 rounded-full bg-purple-500 flex items-center justify-center text-white font-bold cursor-pointer shadow-md">
-            U
+            {userName}
           </div>
           {isProfileOpen && (
             <div className="absolute right-0 top-full mt-2 w-48 bg-white border rounded-xl shadow-lg py-2 z-50">

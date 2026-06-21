@@ -115,12 +115,12 @@ export default function ProjectWorkspace() {
       const uploadPromises = Array.from(files).map(async (file) => {
         const formData = new FormData();
         formData.append("file", file);
-        await api.post(`/projects/${id}/documents`, formData, { headers: { 'Content-Type': 'multipart/form-data' }});
+        return api.post(`/projects/${id}/documents`, formData, { headers: { 'Content-Type': 'multipart/form-data' }});
       });
       await Promise.all(uploadPromises);
       fetchDocs(); 
     } catch (e: any) {
-      alert(`Error uploading file: ${e.message}`);
+      alert(`Error: ${e.response?.data?.detail || e.message}`);
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -406,7 +406,32 @@ export default function ProjectWorkspace() {
               </div>
             )}
 
-            {/* 3. Text/Doc Viewer */}
+            {/* 3. Image Viewer */}
+            {activeSource.type === 'image' && (
+              <div className="h-full flex flex-col bg-slate-100">
+                 <div className="bg-slate-50 p-4 border-b flex justify-between items-center shadow-sm">
+                    <span className="font-mono text-slate-700 font-bold flex items-center gap-2">
+                       <Sparkles size={16} className="text-violet-500"/> {activeSource.filename}
+                    </span>
+                    {activeSource.page > 1 && <span className="bg-violet-100 text-violet-700 px-2 py-1 rounded text-xs font-bold">Page {activeSource.page}</span>}
+                 </div>
+                 <div className="p-6 flex-1 overflow-y-auto flex flex-col items-center">
+                   <img 
+                     src={`${API_BASE_URL}/documents/${activeSource.document_id}/view?token=${localStorage.getItem('token')}`} 
+                     className="max-w-full rounded shadow-md border bg-white mb-6" 
+                     alt="source"
+                   />
+                   <div className="bg-white p-5 rounded-xl border shadow-sm w-full text-sm">
+                      <h4 className="font-bold text-violet-600 mb-3 flex items-center gap-2">
+                         <Bot size={18}/> AI Vision Analysis
+                      </h4>
+                      <MarkdownContent content={activeSource.content} />
+                   </div>
+                 </div>
+              </div>
+            )}
+
+            {/* 4. Text/Doc Viewer */}
             {(activeSource.type === 'doc' || !['pdf', 'excel'].includes(activeSource.type)) && (
                <div className="p-8">
                  <div className="flex flex-col gap-4 border-b pb-6 mb-6">

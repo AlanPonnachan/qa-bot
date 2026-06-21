@@ -17,7 +17,6 @@ export default function Auth() {
     setError('');
     try {
       if (isLogin) {
-        // FastAPI OAuth2PasswordRequestForm expects URLSearchParams
         const params = new URLSearchParams();
         params.append('username', email);
         params.append('password', password);
@@ -29,15 +28,27 @@ export default function Auth() {
       }
       navigate('/');
     } catch (err: any) {
-      setError(err.response?.data?.detail || 'Authentication failed');
+      let errorMsg = 'Authentication failed. Please check your credentials.';
+      if (err.response?.data?.detail) {
+        errorMsg = typeof err.response.data.detail === 'string' 
+          ? err.response.data.detail 
+          : "Invalid request data.";
+      }
+      setError(errorMsg);
     }
   };
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-gray-100">
-      <div className="bg-white p-8 rounded-lg shadow-md w-96">
-        <h2 className="text-2xl font-bold mb-6 text-center">{isLogin ? 'Login' : 'Register'}</h2>
-        {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
+      <div className="bg-white p-8 rounded-xl shadow-xl w-96 border border-slate-100">
+        <h2 className="text-2xl font-bold mb-6 text-center text-slate-800">{isLogin ? 'Welcome Back' : 'Create Account'}</h2>
+        
+        {error && (
+          <div className="bg-rose-50 border border-rose-200 text-rose-600 px-4 py-3 rounded-lg mb-6 text-sm font-medium flex items-center gap-2">
+            <span className="material-symbols-outlined text-[18px]">error</span>
+            {error}
+          </div>
+        )}
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           {!isLogin && (
             <input type="text" placeholder="Full Name" className="border p-2 rounded" required value={name} onChange={e => setName(e.target.value)} />

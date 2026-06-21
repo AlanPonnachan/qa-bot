@@ -1,6 +1,8 @@
 import os
 import json
 import mimetypes
+import uuid
+import jwt
 from datetime import timedelta
 from fastapi import FastAPI, Depends, HTTPException, BackgroundTasks, UploadFile, File, Response, Request
 from fastapi.security import OAuth2PasswordRequestForm
@@ -22,7 +24,7 @@ from schemas import ProjectCreate, ProjectResponse, ChatRequest, ChatResponse, D
 from agent import query_agent, AgentDeps
 from processor import process_document_queue
 from blob_service import upload_blob, download_blob_to_temp, delete_blob
-from auth import get_current_user, get_password_hash, verify_password, create_access_token, ACCESS_TOKEN_EXPIRE_MINUTES
+from auth import get_current_user, get_password_hash, verify_password, create_access_token, ACCESS_TOKEN_EXPIRE_MINUTES,SECRET_KEY, ALGORITHM
 
 limiter = Limiter(key_func=get_remote_address)
 app = FastAPI(title="AI Notebook API")
@@ -247,10 +249,29 @@ async def chat_with_project(
     return ChatResponse(reply=reply_text, cited_ids=cited_ids, all_sources=deps.retrieved_sources)
 
 @app.get("/documents/{document_id}/view")
-def view_document(document_id: str, session: Session = Depends(get_session)):
+def view_document(document_id: str, token: str, session: Session = Depends(get_session)):
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        user_id = payload.get("sub")
+        if not user_id:
+            raise HTTPException(status_code=401, detail="Invalid token")
+    except Exception:
+        raise HTTPException(status_code=401, detail="Invalid token")
+        
+    user = session.get(User, uuid.UUID(user_id))
+    if not user:
+        raise HTTPException(status_code=401, detail="User not found")
+        
     doc = session.get(Document, document_id)
-    if not doc or not doc.blob_name:
+    if not doc:
         raise HTTPException(status_code=404, detail="File not found")
+        
+    project = session.get(Project, doc.project_id)
+    if not project or project.user_id != user.id:
+        raise HTTPException(status_code=403, detail="Not authorized to view this document")
+        
+    if not doc.blob_name:
+        raise HTTPException(status_code=404, detail="File blob not found")
         
     temp_path = download_blob_to_temp(doc.blob_name, doc.filename)
     try:

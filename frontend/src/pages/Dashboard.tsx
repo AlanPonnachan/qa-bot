@@ -68,7 +68,7 @@ export default function Dashboard() {
       <nav className="bg-white/70 backdrop-blur-xl fixed top-0 w-full border-b border-slate-200/50 flex justify-between items-center h-16 px-8 z-50">
         <div className="text-xl font-extrabold tracking-tight text-slate-800 flex items-center gap-2">
           <span className="material-symbols-outlined text-purple-600">neurology</span>
-          EEM Notebook
+          QA Bot
         </div>
         <div className="relative">
           <div onClick={() => setIsProfileOpen(!isProfileOpen)} className="h-8 w-8 rounded-full bg-purple-500 flex items-center justify-center text-white font-bold cursor-pointer shadow-md">

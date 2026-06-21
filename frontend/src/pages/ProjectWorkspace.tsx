@@ -210,7 +210,7 @@ export default function ProjectWorkspace() {
             <ArrowLeft size={16} /> Back to Hub
           </button>
           <h1 className="text-xl font-bold mb-6 flex items-center gap-2 text-violet-500">
-            <Bot className="w-7 h-7" /> EEM NOTEBOOK
+            <Bot className="w-7 h-7" /> QA Bot
           </h1>
 
           <div className="flex items-center justify-between mb-3">
@@ -284,7 +284,7 @@ export default function ProjectWorkspace() {
                   <Bot size={28} />
                 </div>
                 <h2 className="text-3xl font-extrabold text-slate-800 tracking-tight mb-4">
-                  Welcome to <span className="bg-clip-text text-transparent bg-gradient-to-r from-violet-500 to-indigo-400">EEM NOTEBOOK</span>
+                  Welcome to <span className="bg-clip-text text-transparent bg-gradient-to-r from-violet-500 to-indigo-400">QA Bot</span>
                 </h2>
                 <p className="text-slate-500 font-medium">Upload files and select them in the sidebar to contextually ground the AI.</p>
               </div>
@@ -370,10 +370,8 @@ export default function ProjectWorkspace() {
                    <span className="text-slate-600"><span className="font-bold text-slate-800">File:</span> {activeSource.filename}</span>
                    <span className="bg-rose-50 text-rose-600 px-2.5 py-1 rounded-md font-bold">Page {activeSource.page}</span>
                 </div>
-                {/* Note: In Vite, we add the auth token to the URL or rely on the browser session if it's public. 
-                    If /view requires auth, we append ?token=... or use a blob fetch strategy. For now we use the direct URL. */}
                 <iframe 
-                  src={`${API_BASE_URL}/documents/${activeSource.document_id}/view#page=${activeSource.page || 1}`}
+                  src={`${API_BASE_URL}/documents/${activeSource.document_id}/view?token=${localStorage.getItem('token')}#page=${activeSource.page || 1}`}
                   className="w-full flex-1 bg-slate-200"
                   title="PDF Viewer"
                 />

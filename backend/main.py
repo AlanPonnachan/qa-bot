@@ -24,12 +24,13 @@ from database import create_db_and_tables, get_session, engine
 from models import Project, User, Message, Document
 from schemas import ProjectCreate, ProjectResponse, ChatRequest, ChatResponse, DocumentResponse, UserCreate, Token
 from agent import query_agent, AgentDeps
+from llm_config import get_vector_store
 from processor import process_document_queue
 from blob_service import upload_blob, download_blob_to_temp, delete_blob
 from auth import get_current_user, get_password_hash, verify_password, create_access_token, ACCESS_TOKEN_EXPIRE_MINUTES,SECRET_KEY, ALGORITHM
 
 limiter = Limiter(key_func=get_remote_address)
-app = FastAPI(title="AI Notebook API")
+app = FastAPI(title="QA BOT API")
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
@@ -44,6 +45,8 @@ app.add_middleware(
 @app.on_event("startup")
 async def on_startup():
     create_db_and_tables()
+    # Pre-warm the vector store singleton on the main thread to avoid race conditions
+    get_vector_store()
 
 
 # AUTH ENDPOINTS

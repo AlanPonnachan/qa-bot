@@ -15,6 +15,16 @@ export default function Auth() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+
+    if (!email.includes('@') || !email.includes('.')) {
+      setError('Please enter a valid email address (e.g., user@example.com).');
+      return;
+    }
+    if (password.length < 4) {
+      setError('Password must be at least 4 characters long.');
+      return;
+    }
+
     try {
       if (isLogin) {
         const params = new URLSearchParams();
@@ -28,11 +38,12 @@ export default function Auth() {
       }
       navigate('/');
     } catch (err: any) {
+      console.error("Auth Error:", err);
       let errorMsg = 'Authentication failed. Please check your credentials.';
       if (err.response?.data?.detail) {
         errorMsg = typeof err.response.data.detail === 'string' 
           ? err.response.data.detail 
-          : "Invalid request data.";
+          : JSON.stringify(err.response.data.detail);
       }
       setError(errorMsg);
     }
@@ -49,7 +60,8 @@ export default function Auth() {
             {error}
           </div>
         )}
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+
+        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
           {!isLogin && (
             <input type="text" placeholder="Full Name" className="border p-2 rounded" required value={name} onChange={e => setName(e.target.value)} />
           )}

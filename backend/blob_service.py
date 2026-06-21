@@ -15,7 +15,7 @@ def get_blob_service_client() -> BlobServiceClient:
     return _blob_service_client
 
 def get_container_client():
-    container_name = os.getenv("AZURE_STORAGE_CONTAINER_NAME", "ainotebook")
+    container_name = os.getenv("AZURE_STORAGE_CONTAINER_NAME")
     client = get_blob_service_client()
     container = client.get_container_client(container_name)
     if not container.exists():

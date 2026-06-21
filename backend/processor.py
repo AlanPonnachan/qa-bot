@@ -18,7 +18,7 @@ from docling_core.transforms.chunker import HybridChunker
 from docling_core.types.doc import PictureItem
 
 from blob_service import download_blob_to_temp
-from llm_config import get_gemini_chat_model, get_gemini_embeddings
+from llm_config import get_gemini_chat_model, get_hf_embeddings
 
 async def process_document_queue(document_id: uuid.UUID, project_id: str):
     print(f"[QUEUE] Processing {document_id}...")
@@ -149,13 +149,8 @@ def _run_docling_pipeline(document_id: uuid.UUID, project_id: str):
 
         # --- SAVE TO PGVECTOR ---
         if lc_docs:
-            vector_store = PGVector(
-                embeddings=get_gemini_embeddings(),
-                collection_name="workspace_docs",
-                connection=engine,
-                use_jsonb=True,
-                create_extension=False,
-            )
+            from llm_config import get_vector_store
+            vector_store = get_vector_store()
             vector_store.add_documents(lc_docs)
 
         with Session(engine) as session:

@@ -1,7 +1,7 @@
 import asyncio
 from pydantic_ai import Agent, RunContext
 from dataclasses import dataclass, field
-from llm_config import get_pydantic_ai_model, get_gemini_embeddings
+from llm_config import get_pydantic_ai_model, get_hf_embeddings
 from langchain_postgres.vectorstores import PGVector
 from database import engine
 
@@ -46,13 +46,8 @@ async def search_knowledge(ctx: RunContext[AgentDeps], query: str) -> str:
         return "No documents selected to search."
 
     def do_search():
-        vector_store = PGVector(
-            embeddings=get_gemini_embeddings(),
-            collection_name="workspace_docs",
-            connection=engine,
-            use_jsonb=True,
-            create_extension=False,
-        )
+        from llm_config import get_vector_store
+        vector_store = get_vector_store()
         
         search_filter = {"project_id": ctx.deps.project_id}
         if ctx.deps.target_document_ids:

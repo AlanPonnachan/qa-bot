@@ -223,7 +223,14 @@ export default function ProjectWorkspace() {
             )}
           </div>
           
-          <input type="file" multiple ref={fileInputRef} className="hidden" onChange={handleFileUpload} />
+          <input 
+            type="file" 
+            accept=".pdf,.xlsx,.xls,.csv,.docx,.md,.png,.jpg,.jpeg,.webp" 
+            multiple 
+            ref={fileInputRef} 
+            className="hidden" 
+            onChange={handleFileUpload} 
+          />
           
           <button 
             onClick={() => fileInputRef.current?.click()}
@@ -233,6 +240,10 @@ export default function ProjectWorkspace() {
             {isUploading ? <RefreshCw size={18} className="animate-spin" /> : <UploadCloud size={18} />}
             {isUploading ? "Uploading..." : "Upload File"}
           </button>
+          <p className="text-[10px] text-slate-400 text-center mt-2 font-medium">
+            Supported: PDF, Excel, Word, MD, Images<br/>
+            (Max 20MB, up to 200 pages)
+          </p>
         </div>
 
         <div className="flex-1 overflow-y-auto px-3 py-4 space-y-2">

@@ -23,6 +23,7 @@ dependencies = [
     "bcrypt>=5.0.0",
     "pyjwt>=2.13.0",
     "pypdf2>=3.0.1",
+    "langchain-huggingface>=1.2.2",
 ]
 
 [dependency-groups]

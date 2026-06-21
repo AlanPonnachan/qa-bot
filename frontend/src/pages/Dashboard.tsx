@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../AuthContext";
 import { api } from "../api";
@@ -12,7 +12,8 @@ export default function Dashboard() {
   const [newProjectName, setNewProjectName] = useState("");
   const [isProfileOpen, setIsProfileOpen] = useState(false);
 
-  const [userName, setUserName] = useState("U"); // Default
+  const [userInitial, setUserInitial] = useState("U");
+  const [fullName, setFullName] = useState("");
 
   useEffect(() => { 
     fetchProjects(); 
@@ -22,11 +23,28 @@ export default function Dashboard() {
   const fetchUser = async () => {
     try {
       const res = await api.get('/auth/me');
-      if (res.data.name) setUserName(res.data.name.charAt(0).toUpperCase());
-    } catch (e) {}
+      if (res.data && res.data.name) {
+        setFullName(res.data.name);
+        setUserInitial(res.data.name.charAt(0).toUpperCase());
+      }
+    } catch (e) {
+      console.error("Failed to fetch user profile:", e);
+    }
   };
 
   useEffect(() => { fetchProjects(); }, []);
+
+  const profileRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (profileRef.current && !profileRef.current.contains(event.target as Node)) {
+        setIsProfileOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const fetchProjects = async () => {
     try {
@@ -45,7 +63,7 @@ export default function Dashboard() {
   };
 
   const handleDeleteProject = async (e: React.MouseEvent, projectId: string) => {
-    e.stopPropagation(); // Prevents you from navigating to the project when clicking the trash can
+    e.stopPropagation();
     if (confirm("Are you sure you want to permanently delete this project?")) {
       await api.delete(`/projects/${projectId}`);
       fetchProjects();
@@ -84,13 +102,19 @@ export default function Dashboard() {
           <span className="material-symbols-outlined text-purple-600">neurology</span>
           QA Bot
         </div>
-        <div className="relative">
-          <div onClick={() => setIsProfileOpen(!isProfileOpen)} className="h-8 w-8 rounded-full bg-purple-500 flex items-center justify-center text-white font-bold cursor-pointer shadow-md">
-            {userName}
+        <div ref={profileRef} className="relative">
+          <div onClick={() => setIsProfileOpen(!isProfileOpen)} className="h-9 w-9 rounded-full bg-gradient-to-tr from-violet-500 to-indigo-500 flex items-center justify-center text-white font-bold cursor-pointer shadow-md hover:shadow-lg transition-all">
+            {userInitial}
           </div>
+          
           {isProfileOpen && (
-            <div className="absolute right-0 top-full mt-2 w-48 bg-white border rounded-xl shadow-lg py-2 z-50">
-              <button onClick={() => { logout(); navigate('/auth'); }} className="w-full text-left px-4 py-2 text-sm text-rose-500 hover:bg-rose-50 flex items-center gap-2">
+            <div className="absolute right-0 top-full mt-3 w-56 bg-white border border-slate-100 rounded-xl shadow-2xl py-2 z-50">
+              <div className="px-4 py-3 border-b border-slate-100 mb-1 bg-slate-50/50">
+                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-0.5">Signed in as</p>
+                <p className="text-sm font-bold text-slate-800 truncate">{fullName}</p>
+              </div>
+              
+              <button onClick={() => { logout(); navigate('/auth'); }} className="w-full text-left px-4 py-2.5 text-sm font-medium text-rose-500 hover:bg-rose-50 flex items-center gap-2 transition-colors mt-1">
                 <span className="material-symbols-outlined text-[18px]">logout</span> Sign out
               </button>
             </div>
